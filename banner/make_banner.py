@@ -491,7 +491,8 @@ draw_text(front, sub, F3, 73 - text_width(sub, F3) // 2, 36, "#9ad4ff")
 # poster: Adam's own 26x32 pixel image (banner/poster.json), framed
 import json
 POSTER = json.loads((Path(__file__).resolve().parent / "poster.json").read_text())
-px0, py0, PW, PH = 112, 42, 28, 34
+PW, PH = len(POSTER["rows"][0]) + 2, len(POSTER["rows"]) + 2           # frame fits the image
+px0, py0 = 126 - PW // 2, 44                                              # centred on the old spot
 front.rect(px0, py0, px0 + PW - 1, py0 + PH - 1, "#3a2c4e")            # frame
 for ry, row in enumerate(POSTER["rows"]):
     for rx, k in enumerate(row):
