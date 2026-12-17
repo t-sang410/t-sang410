@@ -488,22 +488,36 @@ for x, y in fill:
 sub = "UBC CS \u00b7 BUILDER \u00b7 VANCOUVER"
 draw_text(front, sub, F3, 73 - text_width(sub, F3) // 2, 36, "#9ad4ff")
 
-# album poster: SOUR (a pixel nod, not the real cover)
-px0 = mx(182, 205)
-front.rect(px0, 44, px0 + 23, 67, "#3a2c4e")
-front.rect(px0 + 1, 45, px0 + 22, 66, "#9b7fd4")
-draw_text(front, "SOUR", F3, px0 + 3, 47, "#f7f2ff")
-cx = px0 + 12
-for y in range(53, 67):
-    for x in range(px0 + 3, px0 + 21):
-        if ((x - cx) / 8) ** 2 + ((y - 61) / 8) ** 2 < 1:
-            front.px(x, y, "#3a2622")
-front.rect(cx - 4, 56, cx + 3, 64, "#f0c4a8")
-front.rect(px0 + 2, 64, px0 + 21, 66, "#2a1f3a")
-for (sx, sy), c in [((-4, 56), "#ffd84d"), ((1, 57), "#ff7ab8"), ((-2, 60), "#7ed957"), ((2, 61), "#5bc0ff"),
-                    ((-4, 62), "#ff5a5a"), ((0, 63), "#f7f2ff"), ((3, 55), "#7ed957")]:
-    front.rect(cx + sx, sy, cx + sx + 1, sy + 1, c)
-front.pts([(cx - 2, 57), (cx - 3, 58), (cx - 2, 58), (cx - 1, 58), (cx - 2, 59)], "#ffd84d")
+# album poster: SOUR (a pixel nod, not the real cover). Everything stays inside the frame.
+px0, py0, PW, PH = 112, 42, 28, 34
+inner = lambda x, y: px0 + 1 <= x <= px0 + PW - 2 and py0 + 1 <= y <= py0 + PH - 2
+front.rect(px0, py0, px0 + PW - 1, py0 + PH - 1, "#3a2c4e")            # frame
+front.rect(px0 + 1, py0 + 1, px0 + PW - 2, py0 + PH - 2, "#9b7fd4")    # purple background
+draw_text(front, "SOUR", F3, px0 + (PW - text_width("SOUR", F3)) // 2, py0 + 3, "#f7f2ff")
+cx, hy = px0 + PW // 2, py0 + 19
+hair, skin, skin_d, top = "#3a2622", "#f0c4a8", "#d8a088", "#2a1f3a"
+for y in range(py0 + 10, py0 + 30):                                       # hair, long past the shoulders
+    for x in range(cx - 8, cx + 8):
+        head = ((x - cx + 0.5) / 7.5) ** 2 + ((y - hy) / 8.5) ** 2 < 1
+        strands = (cx - 8 <= x <= cx - 5 or cx + 4 <= x <= cx + 7) and hy <= y <= py0 + 29
+        if (head or strands) and inner(x, y):
+            front.px(x, y, hair)
+for y in range(py0 + 13, py0 + 25):                                       # face with a chin
+    half = 4 if y < py0 + 23 else 3 if y == py0 + 23 else 2
+    front.rect(cx - half, y, cx + half - 1, y, skin)
+front.rect(cx - 4, py0 + 13, cx + 3, py0 + 13, hair)                      # fringe
+front.pts([(cx - 4, py0 + 14), (cx + 3, py0 + 14)], hair)
+front.rect(cx - 1, py0 + 25, cx, py0 + 26, skin_d)                        # neck
+for y, half in [(py0 + 27, 5), (py0 + 28, 8), (py0 + 29, 10), (py0 + 30, 11), (py0 + 31, 11)]:
+    for x in range(cx - half, cx + half):
+        if inner(x, y):
+            front.px(x, y, top)
+front.pts([(cx - 2, py0 + 18), (cx + 1, py0 + 18)], "#3a2622")            # eyes
+front.rect(cx - 1, py0 + 22, cx, py0 + 22, "#c76a72")                     # mouth
+for (sx, sy), c in [((-4, 15), "#ff7ab8"), ((2, 15), "#7ed957"), ((-4, 20), "#5bc0ff"),
+                    ((2, 20), "#ff5a5a"), ((-1, 23), "#f7f2ff")]:
+    front.rect(cx + sx, py0 + sy, cx + sx + 1, py0 + sy + 1, c)          # stickers
+front.pts([(cx, py0 + 15), (cx - 1, py0 + 16), (cx, py0 + 16), (cx + 1, py0 + 16), (cx, py0 + 17)], "#ffd84d")
 
 # neon sign, so it still reads </>
 nx, ny = SPOT["neon"]
