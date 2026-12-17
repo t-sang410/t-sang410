@@ -488,36 +488,35 @@ for x, y in fill:
 sub = "UBC CS \u00b7 BUILDER \u00b7 VANCOUVER"
 draw_text(front, sub, F3, 73 - text_width(sub, F3) // 2, 36, "#9ad4ff")
 
-# album poster: SOUR (a pixel nod, not the real cover). Everything stays inside the frame.
+# sticker poster: lavender with a collage of pixel stickers
 px0, py0, PW, PH = 112, 42, 28, 34
-inner = lambda x, y: px0 + 1 <= x <= px0 + PW - 2 and py0 + 1 <= y <= py0 + PH - 2
 front.rect(px0, py0, px0 + PW - 1, py0 + PH - 1, "#3a2c4e")            # frame
-front.rect(px0 + 1, py0 + 1, px0 + PW - 2, py0 + PH - 2, "#9b7fd4")    # purple background
-draw_text(front, "SOUR", F3, px0 + (PW - text_width("SOUR", F3)) // 2, py0 + 3, "#f7f2ff")
-cx, hy = px0 + PW // 2, py0 + 19
-hair, skin, skin_d, top = "#3a2622", "#f0c4a8", "#d8a088", "#2a1f3a"
-for y in range(py0 + 10, py0 + 30):                                       # hair, long past the shoulders
-    for x in range(cx - 8, cx + 8):
-        head = ((x - cx + 0.5) / 7.5) ** 2 + ((y - hy) / 8.5) ** 2 < 1
-        strands = (cx - 8 <= x <= cx - 5 or cx + 4 <= x <= cx + 7) and hy <= y <= py0 + 29
-        if (head or strands) and inner(x, y):
-            front.px(x, y, hair)
-for y in range(py0 + 13, py0 + 25):                                       # face with a chin
-    half = 4 if y < py0 + 23 else 3 if y == py0 + 23 else 2
-    front.rect(cx - half, y, cx + half - 1, y, skin)
-front.rect(cx - 4, py0 + 13, cx + 3, py0 + 13, hair)                      # fringe
-front.pts([(cx - 4, py0 + 14), (cx + 3, py0 + 14)], hair)
-front.rect(cx - 1, py0 + 25, cx, py0 + 26, skin_d)                        # neck
-for y, half in [(py0 + 27, 5), (py0 + 28, 8), (py0 + 29, 10), (py0 + 30, 11), (py0 + 31, 11)]:
-    for x in range(cx - half, cx + half):
-        if inner(x, y):
-            front.px(x, y, top)
-front.pts([(cx - 2, py0 + 18), (cx + 1, py0 + 18)], "#3a2622")            # eyes
-front.rect(cx - 1, py0 + 22, cx, py0 + 22, "#c76a72")                     # mouth
-for (sx, sy), c in [((-4, 15), "#ff7ab8"), ((2, 15), "#7ed957"), ((-4, 20), "#5bc0ff"),
-                    ((2, 20), "#ff5a5a"), ((-1, 23), "#f7f2ff")]:
-    front.rect(cx + sx, py0 + sy, cx + sx + 1, py0 + sy + 1, c)          # stickers
-front.pts([(cx, py0 + 15), (cx - 1, py0 + 16), (cx, py0 + 16), (cx + 1, py0 + 16), (cx, py0 + 17)], "#ffd84d")
+front.rect(px0 + 1, py0 + 1, px0 + PW - 2, py0 + PH - 2, "#9b7fd4")    # lavender
+STICKERS = {  # char -> colour; "." is empty
+    "star": (["..y..", ".yyy.", "yyyyy", ".yyy.", "y...y"], {"y": "#ffd84d"}),
+    "butterfly": (["bb.bb", "bbkbb", ".bkb.", "bb.bb"], {"b": "#5bc0ff", "k": "#2a1f3a"}),
+    "sun": ([".ooo.", "oyyyo", "ykyky", "yyyyy", "ykkky", ".yyy."], {"o": "#ffb347", "y": "#ffd84d", "k": "#7a4a1a"}),
+    "flower": ([".p.p.", "ppppp", ".pyp.", "ppppp", ".p.p."], {"p": "#ff7ab8", "y": "#ffd84d"}),
+    "heart": (["rr.rr", "rrrrr", "rrrrr", ".rrr.", "..r.."], {"r": "#ff5a6e"}),
+    "mushroom": ([".rrr.", "rwrwr", "rrrrr", ".www.", ".www."], {"r": "#e84a4a", "w": "#f7f2ff"}),
+    "clover": (["g.g", "ggg", ".g."], {"g": "#7ed957"}),
+    "moon": ([".cc", "cc.", "cc.", ".cc"], {"c": "#f7f2ff"}),
+}
+
+
+def sticker(name, x0, y0):
+    rows, cols = STICKERS[name]
+    for ry, row in enumerate(rows):
+        for rx, ch in enumerate(row):
+            if ch != ".":
+                front.px(x0 + rx, y0 + ry, cols[ch])
+
+
+for name, dx, dy in [("sun", 3, 3), ("butterfly", 12, 4), ("star", 20, 3), ("heart", 4, 12), ("flower", 13, 11),
+                     ("clover", 21, 13), ("mushroom", 19, 19), ("star", 9, 19), ("moon", 3, 21), ("flower", 4, 26),
+                     ("heart", 13, 26), ("butterfly", 20, 27)]:
+    sticker(name, px0 + dx, py0 + dy)
+front.pts([(px0 + x, py0 + y) for x, y in [(10, 2), (18, 9), (2, 9), (24, 10), (11, 17), (17, 25), (25, 24), (8, 31)]], "#f7f2ff")
 
 # neon sign, so it still reads </>
 nx, ny = SPOT["neon"]
