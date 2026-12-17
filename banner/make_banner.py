@@ -111,6 +111,7 @@ def in_glass(x, y):
     return GX0 <= x <= GX1 and GY0 <= y <= GY1
 
 
+SPOT = {}        # things drawn after the flip, by their pre-flip position
 back = Grid()    # sky and city, seen through the glass
 front = Grid()   # the room
 anim = []        # (svg, layer) where layer is "sky" (under the room) or "top"
@@ -174,11 +175,7 @@ def city():
     t, sx, sw = max(signs, key=lambda s: -s[0])                         # neon </> sign
     ox, oy = sx + (sw - 11) // 2, t + 4
     back.rect(ox - 1, oy - 1, ox + 11, oy + 5, "#0b1126")
-    neon = Grid()
-    for gx, gy in [(2, 0), (1, 1), (0, 2), (1, 3), (2, 4), (6, 0), (6, 1), (5, 2), (4, 3), (4, 4),
-                   (8, 0), (9, 1), (10, 2), (9, 3), (8, 4)]:
-        neon.px(ox + gx, oy + gy, "#ff5fa2")
-    anim.append((f'<g class="neon">{neon.paths()}</g>', "sky"))
+    SPOT["neon"] = (ox, oy)
     for _ in range(14):                                                 # drops sliding down the glass
         dx, dy = random.randint(GX0 + 1, GX1 - 1), random.randint(GY0 + 2, GY1 - 6)
         for k in range(random.randint(1, 4)):
@@ -269,22 +266,6 @@ def window():
 
 
 def right_wall():
-    title = "HI, I'M ADAM"
-    tx = 246 - text_width(title, F5, 2) // 2
-    draw_text(front, title, F5, tx + 2, 16, "#6b2f5b", 2)
-    draw_text(front, title, F5, tx, 14, "#ffe9b8", 2)
-    sub = "UBC CS · BUILDER · VANCOUVER"
-    draw_text(front, sub, F3, 246 - text_width(sub, F3) // 2, 34, "#f2a65a")
-    # poster: a little equity curve
-    front.rect(182, 46, 206, 66, "#6a4a36")
-    front.rect(183, 47, 205, 65, "#efe4c8")
-    front.rect(185, 49, 185, 63, "#a89c84")
-    front.rect(185, 63, 203, 63, "#a89c84")
-    y = 60
-    for x in range(186, 204):
-        ny = max(50, min(62, y + random.choice([-2, -1, -1, 0, 1])))
-        front.rect(x, min(y, ny), x, max(y, ny), "#3f9a62" if ny <= y else "#d0574f")
-        y = ny
     # shelf, books, cactus
     front.rect(236, 62, 306, 63, "#6a4a36")
     front.rect(236, 62, 306, 62, "#8a6246")
@@ -334,6 +315,11 @@ def lamp_and_bed():
     front.rect(193, 106, 221, 106, "#3a271d")
     front.px(207, 103, "#c9a46a")
     front.px(207, 109, "#c9a46a")
+    front.rect(213, 90, 220, 97, "#15121c")                             # Rubik's cube
+    faces = ["#e84a4a", "#f7f7f2", "#3d7be0", "#f5d33f", "#3fbf5f", "#e84a4a", "#f08a2e", "#3d7be0", "#f7f7f2"]
+    for k, c in enumerate(faces):
+        fx, fy = 214 + (k % 3) * 2, 91 + (k // 3) * 2
+        front.rect(fx, fy, fx + 1, fy + 1, c)
     front.rect(316, 76, 319, 115, "#4a3650")                            # bed
     front.rect(316, 76, 319, 76, "#5e4766")
     front.rect(230, 104, 315, 112, "#3b2b40")
@@ -365,12 +351,24 @@ def desk():
     for lx in (19, 174):
         front.rect(lx, 98, lx + 3, 115, "#3f2b20")
         front.rect(lx, 98, lx, 115, "#4e3527")
-    # books
-    front.rect(26, 88, 46, 90, "#b8545a")
-    front.rect(45, 89, 46, 89, "#e8dfc8")
-    front.rect(28, 85, 44, 87, "#4d79a8")
-    front.rect(43, 86, 44, 86, "#e8dfc8")
-    front.rect(27, 83, 42, 84, "#d9a441")
+    # chess set: board edge-on, a few pieces each side
+    for x in range(24, 48):
+        front.px(x, 89, "#e8dcc0" if (x // 2) % 2 else "#5a3d2b")
+    front.rect(24, 90, 47, 90, "#3a271d")
+    pieces = {
+        "pawn": ["010", "111", "010", "111"],
+        "rook": ["101", "111", "010", "010", "111"],
+        "king": ["010", "111", "010", "111", "010", "111"],
+        "queen": ["101", "010", "111", "010", "010", "111"],
+        "knight": ["0110", "1111", "0011", "0110", "1111"],
+    }
+    for name, x, c in [("pawn", 25, "#f1e8d4"), ("rook", 29, "#f1e8d4"), ("king", 33, "#f1e8d4"),
+                       ("queen", 37, "#4a3d60"), ("knight", 41, "#4a3d60"), ("pawn", 45, "#4a3d60")]:
+        rows = pieces[name]
+        for ry, row in enumerate(rows):
+            for rx, b in enumerate(row):
+                if b == "1":
+                    front.px(x + rx, 88 - len(rows) + 1 + ry, c)
     # mug
     front.rect(140, 85, 145, 90, "#e6dfcc")
     front.rect(145, 86, 145, 90, "#bdb5a2")
@@ -447,6 +445,75 @@ lamp_and_bed()
 desk()
 person()
 
+# The room is drawn window-left; flip it so the title sits on the left.
+for g in (back, front):
+    g.p = [row[::-1] for row in g.p]
+MIRROR = f'transform="matrix(-1 0 0 1 {W} 0)"'
+
+
+def mx(x0, x1):
+    """Left edge after the flip of a span drawn at x0..x1 before it."""
+    return W - 1 - x1
+
+
+# title: chunky rounded font, outlined, pink-to-lilac
+T14 = {
+    "H": ["111000111"] * 6 + ["111111111"] * 2 + ["111000111"] * 6,
+    "I": ["111"] * 14,
+    "M": ["11000000011", "11100000111", "11110001111", "11111011111", "11101110111", "11100100111"] + ["11100000111"] * 8,
+    "A": ["001111100", "011111110"] + ["111000111"] * 5 + ["111111111"] * 2 + ["111000111"] * 5,
+    "D": ["111111000", "111111100", "111001110"] + ["111000111"] * 8 + ["111001110", "111111100", "111111000"],
+    ",": ["000"] * 10 + ["111", "111", "011", "011", "110"],
+    "'": ["111", "111", "011", "110"] + ["000"] * 10,
+    " ": ["0000"] * 14,
+}
+title = "HI, I'M ADAM"
+tw = sum(len(T14[c][0]) for c in title) + 2 * (len(title) - 1)
+tx, ty = 73 - tw // 2, 15
+fill = set()
+x = tx
+for ch in title:
+    for ry, row in enumerate(T14[ch]):
+        for rx, b in enumerate(row):
+            if b == "1":
+                fill.add((x + rx, ty + ry))
+    x += len(T14[ch][0]) + 2
+outline = {(x + dx, y + dy) for x, y in fill for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - fill
+for x, y in fill | outline:
+    front.px(x + 2, y + 2, "#4b1f63")
+front.pts(outline, "#1b1030")
+for x, y in fill:
+    r = y - ty
+    front.px(x, y, "#fff4fb" if r < 4 else "#ffc6e4" if r < 9 else "#e9a8ff")
+sub = "UBC CS \u00b7 BUILDER \u00b7 VANCOUVER"
+draw_text(front, sub, F3, 73 - text_width(sub, F3) // 2, 36, "#9ad4ff")
+
+# album poster: SOUR (a pixel nod, not the real cover)
+px0 = mx(182, 205)
+front.rect(px0, 44, px0 + 23, 67, "#3a2c4e")
+front.rect(px0 + 1, 45, px0 + 22, 66, "#9b7fd4")
+draw_text(front, "SOUR", F3, px0 + 3, 47, "#f7f2ff")
+cx = px0 + 12
+for y in range(53, 67):
+    for x in range(px0 + 3, px0 + 21):
+        if ((x - cx) / 8) ** 2 + ((y - 61) / 8) ** 2 < 1:
+            front.px(x, y, "#3a2622")
+front.rect(cx - 4, 56, cx + 3, 64, "#f0c4a8")
+front.rect(px0 + 2, 64, px0 + 21, 66, "#2a1f3a")
+for (sx, sy), c in [((-4, 56), "#ffd84d"), ((1, 57), "#ff7ab8"), ((-2, 60), "#7ed957"), ((2, 61), "#5bc0ff"),
+                    ((-4, 62), "#ff5a5a"), ((0, 63), "#f7f2ff"), ((3, 55), "#7ed957")]:
+    front.rect(cx + sx, sy, cx + sx + 1, sy + 1, c)
+front.pts([(cx - 2, 57), (cx - 3, 58), (cx - 2, 58), (cx - 1, 58), (cx - 2, 59)], "#ffd84d")
+
+# neon sign, so it still reads </>
+nx, ny = SPOT["neon"]
+nx = mx(nx, nx + 10)
+neon = Grid()
+for gx, gy in [(2, 0), (1, 1), (0, 2), (1, 3), (2, 4), (6, 0), (6, 1), (5, 2), (4, 3), (4, 4),
+               (8, 0), (9, 1), (10, 2), (9, 3), (8, 4)]:
+    neon.px(nx + gx, ny + gy, "#ff5fa2")
+anim.append((f'<g class="neon">{neon.paths()}</g>', "skyU"))
+
 # ---------------------------------------------------------------- animated bits on top
 # code typing on the laptop
 toks = ["#ff79c6", "#8be9fd", "#50fa7b", "#f1fa8c", "#bd93f9", "#c8cee0"]
@@ -454,11 +521,11 @@ lines, ends = [], []
 indent = 0
 for i in range(10):
     y = 65 + 2 * i
-    x = 80 + indent * 3
+    x = 216 + indent * 3
     parts = []
     for _ in range(random.randint(2, 4)):
         w = random.randint(2, 6)
-        if x + w > 104:
+        if x + w > 240:
             break
         parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="1" fill="{random.choice(toks)}"/>')
         x += w + 1
@@ -470,11 +537,11 @@ for i in range(10):
     a = 4 + i * 8
     css.append(f".ln{i}{{animation:ln{i} {DUR}s steps(1) infinite}}"
                f"@keyframes ln{i}{{0%,{a - 0.1}%{{opacity:0}}{a}%,93%{{opacity:1}}94%,100%{{opacity:0}}}}")
-cur = ["0%{transform:translate(80px,65px)}"] + [f"{4 + i * 8}%{{transform:translate({x}px,{y}px)}}" for i, (x, y) in enumerate(ends)]
-cur.append("94%{transform:translate(80px,65px)}")
+cur = ["0%{transform:translate(216px,65px)}"] + [f"{4 + i * 8}%{{transform:translate({x}px,{y}px)}}" for i, (x, y) in enumerate(ends)]
+cur.append("94%{transform:translate(216px,65px)}")
 css.append(f".cur{{animation:cur {DUR}s step-end infinite}}@keyframes cur{{{''.join(cur)}}}"
            ".curb{animation:blink 1s steps(1) infinite}")
-anim.append(("".join(lines) + '<g class="cur"><rect class="curb" x="0" y="0" width="2" height="1" fill="#e6edf7"/></g>', "top"))
+anim.append(("".join(lines) + '<g class="cur"><rect class="curb" x="0" y="0" width="2" height="1" fill="#e6edf7"/></g>', "topU"))
 
 # typing hand
 anim.append(('<g class="hand"><rect x="85" y="87" width="4" height="2" fill="#e2a886"/>'
@@ -526,9 +593,11 @@ svg = (
     f'<defs><clipPath id="glass"><rect x="{GX0}" y="{GY0}" width="{GX1 - GX0 + 1}" height="{GH}"/></clipPath></defs>'
     f'<style>{"".join(css)}</style>'
     + back.paths()
-    + "".join(s for s, layer in anim if layer == "sky")
+    + f'<g {MIRROR}>' + "".join(s for s, layer in anim if layer == "sky") + "</g>"
+    + "".join(s for s, layer in anim if layer == "skyU")
     + front.paths()
-    + "".join(s for s, layer in anim if layer == "top")
+    + f'<g {MIRROR}>' + "".join(s for s, layer in anim if layer == "top") + "</g>"
+    + "".join(s for s, layer in anim if layer == "topU")
     + "</svg>"
 )
 out = Path(__file__).resolve().parent.parent / "assets" / "banner.svg"

@@ -16,19 +16,19 @@
 > last job .... Software Engineering Intern @ StarryCraze Technology, HK (summer 2026)
 > looking for . a 2027 co-op or internship (January, May or September start)
 > into ........ AI agents · full-stack apps · machine learning
-> off-screen .. football, and EA SPORTS FC since 2014
+> hobbies ..... football · traveling · chess · cubing · music
 ```
 
-Most of what I build starts as something I wanted for myself: an agent that finds internships and tailors my applications, a camera app that coaches you while you shoot, and a tool that tries to break a trading strategy before you trust it. Last summer I made a media pipeline survive crashes and API outages and run 24/7 on a Google Cloud VM.
+I like building things that I can use, such as my latest project, which uses Claude to automate my job search. My focus is building AI into real systems, from vision models inside mobile apps to agents that run whole pipelines.
 
-### 🧰 toolbox
+### 🧰 tech stack
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py,ts,js,java,c,cpp,react,nextjs,nodejs,fastapi&perline=10" alt="Python, TypeScript, JavaScript, Java, C, C++, React, Next.js, Node.js, FastAPI" /><br />
-  <img src="https://skillicons.dev/icons?i=pytorch,sklearn,tailwind,sqlite,astro,gcp,aws,linux,git&perline=10" alt="PyTorch, scikit-learn, Tailwind CSS, SQLite, Astro, Google Cloud, AWS, Linux, Git" />
+  <picture><img src="https://skillicons.dev/icons?i=py,ts,js,java,c,cpp,react,nextjs,nodejs,fastapi&perline=10" alt="Python, TypeScript, JavaScript, Java, C, C++, React, Next.js, Node.js, FastAPI" /></picture><br />
+  <picture><img src="https://skillicons.dev/icons?i=pytorch,sklearn,tailwind,sqlite,astro,gcp,aws,linux,git&perline=10" alt="PyTorch, scikit-learn, Tailwind CSS, SQLite, Astro, Google Cloud, AWS, Linux, Git" /></picture>
 </p>
 
-### 🛠️ things I've built
+### 🛠️ featured projects
 
 <table>
 <tr>
