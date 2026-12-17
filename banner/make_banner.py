@@ -488,35 +488,14 @@ for x, y in fill:
 sub = "UBC CS \u00b7 BUILDER \u00b7 VANCOUVER"
 draw_text(front, sub, F3, 73 - text_width(sub, F3) // 2, 36, "#9ad4ff")
 
-# sticker poster: lavender with a collage of pixel stickers
+# poster: Adam's own 26x32 pixel image (banner/poster.json), framed
+import json
+POSTER = json.loads((Path(__file__).resolve().parent / "poster.json").read_text())
 px0, py0, PW, PH = 112, 42, 28, 34
 front.rect(px0, py0, px0 + PW - 1, py0 + PH - 1, "#3a2c4e")            # frame
-front.rect(px0 + 1, py0 + 1, px0 + PW - 2, py0 + PH - 2, "#9b7fd4")    # lavender
-STICKERS = {  # char -> colour; "." is empty
-    "star": (["..y..", ".yyy.", "yyyyy", ".yyy.", "y...y"], {"y": "#ffd84d"}),
-    "butterfly": (["bb.bb", "bbkbb", ".bkb.", "bb.bb"], {"b": "#5bc0ff", "k": "#2a1f3a"}),
-    "sun": ([".ooo.", "oyyyo", "ykyky", "yyyyy", "ykkky", ".yyy."], {"o": "#ffb347", "y": "#ffd84d", "k": "#7a4a1a"}),
-    "flower": ([".p.p.", "ppppp", ".pyp.", "ppppp", ".p.p."], {"p": "#ff7ab8", "y": "#ffd84d"}),
-    "heart": (["rr.rr", "rrrrr", "rrrrr", ".rrr.", "..r.."], {"r": "#ff5a6e"}),
-    "mushroom": ([".rrr.", "rwrwr", "rrrrr", ".www.", ".www."], {"r": "#e84a4a", "w": "#f7f2ff"}),
-    "clover": (["g.g", "ggg", ".g."], {"g": "#7ed957"}),
-    "moon": ([".cc", "cc.", "cc.", ".cc"], {"c": "#f7f2ff"}),
-}
-
-
-def sticker(name, x0, y0):
-    rows, cols = STICKERS[name]
-    for ry, row in enumerate(rows):
-        for rx, ch in enumerate(row):
-            if ch != ".":
-                front.px(x0 + rx, y0 + ry, cols[ch])
-
-
-for name, dx, dy in [("sun", 3, 3), ("butterfly", 12, 4), ("star", 20, 3), ("heart", 4, 12), ("flower", 13, 11),
-                     ("clover", 21, 13), ("mushroom", 19, 19), ("star", 9, 19), ("moon", 3, 21), ("flower", 4, 26),
-                     ("heart", 13, 26), ("butterfly", 20, 27)]:
-    sticker(name, px0 + dx, py0 + dy)
-front.pts([(px0 + x, py0 + y) for x, y in [(10, 2), (18, 9), (2, 9), (24, 10), (11, 17), (17, 25), (25, 24), (8, 31)]], "#f7f2ff")
+for ry, row in enumerate(POSTER["rows"]):
+    for rx, k in enumerate(row):
+        front.px(px0 + 1 + rx, py0 + 1 + ry, POSTER["palette"][k])
 
 # neon sign, so it still reads </>
 nx, ny = SPOT["neon"]
